@@ -9,6 +9,10 @@ envsubst '${PORT}' < /etc/nginx/templates/default.conf.template > /etc/nginx/con
 # Exécution des migrations Doctrine (si une base est prête)
 php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 
+# Génération des clés JWT si absentes du conteneur
+php bin/console lexik:jwt:generate-keypair --skip-if-exists --no-interaction
+chown -R www-data:www-data config/jwt
+
 # Démarrage de PHP-FPM en arrière-plan et de Nginx au premier plan
 php-fpm -D
 exec nginx -g 'daemon off;'
