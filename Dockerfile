@@ -61,9 +61,9 @@ FROM prod AS render
 RUN apt-get update && apt-get install -y --no-install-recommends \
         nginx \
         gettext-base \
+        openssl \
     && rm -rf /var/lib/apt/lists/* \
     && rm -f /etc/nginx/sites-enabled/default
-
 COPY docker/render/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY docker/render/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh

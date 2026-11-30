@@ -10,6 +10,7 @@ envsubst '${PORT}' < /etc/nginx/templates/default.conf.template > /etc/nginx/con
 php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 
 # Génération des clés JWT si absentes du conteneur
+mkdir -p config/jwt
 php bin/console lexik:jwt:generate-keypair --skip-if-exists --no-interaction
 chown -R www-data:www-data config/jwt
 
