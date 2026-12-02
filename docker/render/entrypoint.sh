@@ -8,6 +8,7 @@ envsubst '${PORT}' < /etc/nginx/templates/default.conf.template > /etc/nginx/con
 
 # Exécution des migrations Doctrine (si une base est prête)
 php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+php bin/console app:seed-admin
 
 # Génération des clés JWT si absentes du conteneur
 mkdir -p config/jwt
