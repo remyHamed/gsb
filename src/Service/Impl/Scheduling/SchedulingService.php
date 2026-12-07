@@ -2,6 +2,7 @@
 
 namespace App\Service\Impl\Scheduling;
 
+use App\Dto\Scheduling\GenerateStandardWeekInput;
 use App\Entity\Employee;
 use App\Entity\Shift;
 use App\Entity\Week;
@@ -84,6 +85,41 @@ final class SchedulingService implements SchedulingServiceInterface
         return $week;
     }
 
+    public function generateStandardWeek(string $weekId, GenerateStandardWeekInput $input): Week
+    {
+        $week = $this->findWeekOrFail($weekId);
+
+        if (!$week->getShifts()->isEmpty()) {
+            throw new \DomainException('Cette semaine contient déjà des créneaux.');
+        }
+
+        $startDate = $week->getStartDate();
+        if ($startDate === null) {
+            throw new \DomainException('La semaine n’a pas de date de début définie.');
+        }
+
+        for ($dayOffset = 0; $dayOffset < 7; $dayOffset++) {
+            $date = $startDate->modify(sprintf('+%d days', $dayOffset));
+
+            foreach ($input->slots as $slot) {
+                $shift = new Shift();
+                $shift->setDate($date);
+                $shift->setStartTime($slot['startTime']);
+                $shift->setEndTime($slot['endTime']);
+                $shift->setSkillsRequired($slot['skillsRequired']);
+                $week->addShift($shift);
+            }
+        }
+
+        $this->generator->generate($week, $this->employees->findAll(), 1);
+
+        foreach ($week->getShifts() as $shift) {
+            $this->shifts->save($shift);
+        }
+
+        return $week;
+    }
+
     private function findShiftOrFail(string $id): Shift
     {
         $shift = Uuid::isValid($id) ? $this->shifts->findById(Uuid::fromString($id)) : null;
@@ -118,4 +154,4 @@ final class SchedulingService implements SchedulingServiceInterface
 
         return $week;
     }
-}
+}   

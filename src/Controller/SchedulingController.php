@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Dto\Employee\EmployeeOutput;
 use App\Dto\Scheduling\AssignEmployeeInput;
+use App\Dto\Scheduling\GenerateStandardWeekInput;
 use App\Dto\Shift\ShiftOutput;
 use App\Dto\Week\WeekOutput;
 use App\Service\Contract\Scheduling\SchedulingServiceInterface;
@@ -80,6 +81,28 @@ final class SchedulingController extends AbstractController
         $week = $this->scheduling->generateWeekSchedule($id, $maxPerShift);
 
         return $this->json(WeekOutput::toArray($week, includeShifts: true));
+    }
+
+    #[Route(
+        '/weeks/{id}/generate-standard',
+        name: 'api_scheduling_generate_standard_week',
+        requirements: ['id' => Requirement::UUID],
+        methods: ['POST'],
+    )]
+    public function generateStandardWeek(
+        string $id,
+        #[MapRequestPayload] GenerateStandardWeekInput $input,
+    ): JsonResponse {
+        try {
+            $week = $this->scheduling->generateStandardWeek($id, $input);
+        } catch (\DomainException $e) {
+            return $this->json(
+                ['message' => $e->getMessage()],
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+            );
+        }
+
+        return $this->json(WeekOutput::toArray($week, includeShifts: true), Response::HTTP_CREATED);
     }
 
     #[Route(
